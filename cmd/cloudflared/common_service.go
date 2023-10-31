@@ -19,6 +19,21 @@ func buildArgsForToken(c *cli.Context, log *zerolog.Logger) ([]string, error) {
 	}, nil
 }
 
+func buildArgsForTokenAndTunnelProxy(c *cli.Context, log *zerolog.Logger) ([]string, error) {
+	token := c.Args().First()
+	tunnelProxy := c.Args().Get(1)
+	if _, err := tunnel.ParseToken(token); err != nil {
+		return nil, cliutil.UsageError("Provided tunnel token is not valid (%s).", err)
+	}
+	if err := tunnel.ParseTunnelProxy(tunnelProxy); err != nil {
+		return nil, cliutil.UsageError("Provided tunnel proxy is not valid (%s).", err)
+	}
+
+	return []string{
+		"tunnel", "run", "--token", token, "--tunnel-proxy", tunnelProxy,
+	}, nil
+}
+
 func getServiceExtraArgsFromCliArgs(c *cli.Context, log *zerolog.Logger) ([]string, error) {
 	if c.NArg() > 0 {
 		// currently, we only support extra args for token

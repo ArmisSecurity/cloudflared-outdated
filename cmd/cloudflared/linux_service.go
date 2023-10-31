@@ -190,6 +190,14 @@ var (
 	}
 )
 
+var (
+    tunnelProxyServiceFlag = &cli.StringFlag{
+        Name:  "tunnel-proxy",
+        Usage: "Optional tunnel proxy address in the format <ip>:<port>",
+        Value: "",
+    }
+)
+
 func isSystemd() bool {
 	if _, err := os.Stat("/run/systemd/system"); err == nil {
 		return true
@@ -214,8 +222,12 @@ func installLinuxService(c *cli.Context) error {
 	var extraArgsFunc func(c *cli.Context, log *zerolog.Logger) ([]string, error)
 	if c.NArg() == 0 {
 		extraArgsFunc = buildArgsForConfig
-	} else {
+	} else if c.NArg() == 1 {
 		extraArgsFunc = buildArgsForToken
+	} else if c.NArg() == 2 {
+	    extraArgsFunc = buildArgsForTokenAndTunnelProxy
+	} else {
+	    return fmt.Errorf("number of args is not supported")
 	}
 
 	extraArgs, err := extraArgsFunc(c, log)
@@ -277,6 +289,7 @@ credentials-file: CREDENTIALS-FILE
 }
 
 func installSystemd(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zerolog.Logger) error {
+    log.Info().Msgf("installSystemd templateArgs are %s", templateArgs)
 	var systemdTemplates []ServiceTemplate
 	if autoUpdate {
 		systemdTemplates = []ServiceTemplate{
@@ -317,6 +330,7 @@ func installSystemd(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zer
 }
 
 func installSysv(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zerolog.Logger) error {
+    log.Info().Msgf("installSysv templateArgs are %s", templateArgs)
 	confPath, err := sysvTemplate.ResolvePath()
 	if err != nil {
 		log.Err(err).Msg("error resolving system path")

@@ -5,6 +5,7 @@ import (
 	"math/rand"
 
 	"github.com/rs/zerolog"
+	"github.com/cloudflare/cloudflared/management"
 )
 
 // Regions stores Cloudflare edge network IPs, partitioned into two regions.
@@ -19,11 +20,19 @@ type Regions struct {
 // ------------------------------------
 
 // ResolveEdge resolves the Cloudflare edge, returning all regions discovered.
-func ResolveEdge(log *zerolog.Logger, region string, overrideIPVersion ConfigIPVersion) (*Regions, error) {
-	edgeAddrs, err := edgeDiscovery(log, getRegionalServiceName(region))
+func ResolveEdge(log *zerolog.Logger, region string, overrideIPVersion ConfigIPVersion, tunnelProxy string) (*Regions, error) {
+    logger := log.With().Int(management.EventTypeKey, int(management.Cloudflared)).Logger()
+	edgeAddrs, err := edgeDiscovery(log, getRegionalServiceName(region), tunnelProxy)
 	if err != nil {
 		return nil, err
 	}
+    logger.Info().Msgf("tunnelProxy newww is %s", tunnelProxy)
+	if tunnelProxy != "" {
+	    return &Regions{
+		    region1: NewRegion(edgeAddrs[0], overrideIPVersion),
+	    }, nil
+	}
+
 	if len(edgeAddrs) < 2 {
 		return nil, fmt.Errorf("expected at least 2 Cloudflare Regions regions, but SRV only returned %v", len(edgeAddrs))
 	}
