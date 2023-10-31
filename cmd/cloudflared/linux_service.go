@@ -289,7 +289,6 @@ credentials-file: CREDENTIALS-FILE
 }
 
 func installSystemd(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zerolog.Logger) error {
-    log.Info().Msgf("installSystemd templateArgs are %s", templateArgs)
 	var systemdTemplates []ServiceTemplate
 	if autoUpdate {
 		systemdTemplates = []ServiceTemplate{
@@ -330,7 +329,6 @@ func installSystemd(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zer
 }
 
 func installSysv(templateArgs *ServiceTemplateArgs, autoUpdate bool, log *zerolog.Logger) error {
-    log.Info().Msgf("installSysv templateArgs are %s", templateArgs)
 	confPath, err := sysvTemplate.ResolvePath()
 	if err != nil {
 		log.Err(err).Msg("error resolving system path")
