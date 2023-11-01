@@ -25,7 +25,7 @@ func buildArgsForTokenAndEdgeTunnel(c *cli.Context, log *zerolog.Logger) ([]stri
 	if _, err := tunnel.ParseToken(token); err != nil {
 		return nil, cliutil.UsageError("Provided tunnel token is not valid (%s).", err)
 	}
-	if err := tunnel.ParseTunnelProxy(tunnelProxy); err != nil {
+	if err := tunnel.ParseEdgeTunnel(edgeTunnel); err != nil {
 		return nil, cliutil.UsageError("Provided edge tunnel is not valid (%s).", err)
 	}
 
