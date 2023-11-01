@@ -191,9 +191,9 @@ var (
 )
 
 var (
-    tunnelProxyServiceFlag = &cli.StringFlag{
-        Name:  "tunnel-proxy",
-        Usage: "Optional tunnel proxy address in the format <ip>:<port>",
+    edgeTunnelServiceFlag = &cli.StringFlag{
+        Name:  "edge-tunnel",
+        Usage: "Optional edge tunnel address in the format <ip>:<port>",
         Value: "",
     }
 )
@@ -225,7 +225,7 @@ func installLinuxService(c *cli.Context) error {
 	} else if c.NArg() == 1 {
 		extraArgsFunc = buildArgsForToken
 	} else if c.NArg() == 2 {
-	    extraArgsFunc = buildArgsForTokenAndTunnelProxy
+	    extraArgsFunc = buildArgsForTokenAndEdgeTunnel
 	} else {
 	    return fmt.Errorf("number of args is not supported")
 	}

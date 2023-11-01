@@ -36,7 +36,7 @@ const (
 	CredFileFlag         = "credentials-file"
 	CredContentsFlag     = "credentials-contents"
 	TunnelTokenFlag      = "token"
-	TunnelProxyFlag      = "tunnel-proxy"
+	EdgeTunnelFlag       = "edge-tunnel"
 	overwriteDNSFlagName = "overwrite-dns"
 
 	LogFieldTunnelID = "tunnelID"
@@ -134,9 +134,9 @@ var (
 		Hidden:  true,
 	})
 	tunnelProxyFlag = altsrc.NewStringFlag(&cli.StringFlag{
-        Name:    TunnelProxyFlag,
-        Usage:   "Specify a proxy to use when resolving the edge.",
-        EnvVars: []string{"TUNNEL_PROXY"},
+        Name:    EdgeTunnelFlag,
+        Usage:   "Specify a tunnel to use when discovering the edge.",
+        EnvVars: []string{"EDGE_TUNNEL"},
         Hidden:  false,
     })
 	postQuantumFlag = altsrc.NewBoolFlag(&cli.BoolFlag{
@@ -650,7 +650,7 @@ func runCommand(c *cli.Context) error {
 	if err != nil {
 		return err
 	}
-    tunnelProxy := c.String(TunnelTokenFlag)
+    edgeTunnel := c.String(EdgeTunnelFlag)
 	if c.NArg() > 1 {
 		return cliutil.UsageError(`"cloudflared tunnel run" accepts only one argument, the ID or name of the tunnel to run.`)
 	}
@@ -664,7 +664,7 @@ func runCommand(c *cli.Context) error {
 	// Check if token is provided and if not use default tunnelID flag method
 	if tokenStr := c.String(TunnelTokenFlag); tokenStr != "" {
 		if token, err := ParseToken(tokenStr); err == nil {
-			return sc.runWithCredentials(token.Credentials(), tunnelProxy)
+			return sc.runWithCredentials(token.Credentials(), edgeTunnel)
 		}
 
 		return cliutil.UsageError("Provided Tunnel token is not valid.")
@@ -678,7 +678,7 @@ func runCommand(c *cli.Context) error {
 			}
 		}
 
-		return runNamedTunnel(sc, tunnelRef, tunnelProxy)
+		return runNamedTunnel(sc, tunnelRef, edgeTunnel)
 	}
 }
 
@@ -695,10 +695,10 @@ func ParseToken(tokenStr string) (*connection.TunnelToken, error) {
 	return &token, nil
 }
 
-func ParseTunnelProxy(tunnelProxy string) error {
-    ipPort := strings.Split(tunnelProxy, ":")
+func ParseEdgeTunnel(edgeTunnel string) error {
+    ipPort := strings.Split(edgeTunnel, ":")
     if len(ipPort) != 2 {
-        return fmt.Errorf("tunnelProxy value should be in the format <ip>:<port>")
+        return fmt.Errorf("edgeTunnel value should be in the format <ip>:<port>")
     }
     _, err := strconv.Atoi(ipPort[1])
     if err != nil {
@@ -707,12 +707,12 @@ func ParseTunnelProxy(tunnelProxy string) error {
 	return nil
 }
 
-func runNamedTunnel(sc *subcommandContext, tunnelRef string, tunnelProxy string) error {
+func runNamedTunnel(sc *subcommandContext, tunnelRef string, edgeTunnel string) error {
 	tunnelID, err := sc.findID(tunnelRef)
 	if err != nil {
 		return errors.Wrap(err, "error parsing tunnel ID")
 	}
-	return sc.run(tunnelID, tunnelProxy)
+	return sc.run(tunnelID, edgeTunnel)
 }
 
 func buildCleanupCommand() *cli.Command {

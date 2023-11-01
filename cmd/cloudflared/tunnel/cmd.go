@@ -190,7 +190,7 @@ func TunnelCommand(c *cli.Context) error {
 		return err
 	}
 
-    tunnelProxy := c.String("tunnel-proxy")
+    edgeTunnel := c.String("edge-tunnel")
 	// Run a adhoc named tunnel
 	// Allows for the creation, routing (optional), and startup of a tunnel in one command
 	// --name required
@@ -206,7 +206,7 @@ func TunnelCommand(c *cli.Context) error {
 			return fmt.Errorf("hostname and url shouldn't match. See --help for more information")
 		}
 
-		return runAdhocNamedTunnel(sc, name, c.String(CredFileFlag), tunnelProxy)
+		return runAdhocNamedTunnel(sc, name, c.String(CredFileFlag), edgeTunnel)
 	}
 
 	// Run a quick tunnel
@@ -245,7 +245,7 @@ func Init(info *cliutil.BuildInfo, gracefulShutdown chan struct{}) {
 }
 
 // runAdhocNamedTunnel create, route and run a named tunnel in one command
-func runAdhocNamedTunnel(sc *subcommandContext, name, credentialsOutputPath string, tunnelProxy string) error {
+func runAdhocNamedTunnel(sc *subcommandContext, name, credentialsOutputPath string, edgeTunnel string) error {
 	tunnel, ok, err := sc.tunnelActive(name)
 	if err != nil || !ok {
 		// pass empty string as secret to generate one
@@ -265,7 +265,7 @@ func runAdhocNamedTunnel(sc *subcommandContext, name, credentialsOutputPath stri
 		}
 	}
 
-	if err := sc.run(tunnel.ID, tunnelProxy); err != nil {
+	if err := sc.run(tunnel.ID, edgeTunnel); err != nil {
 		return errors.Wrap(err, "error running tunnel")
 	}
 
@@ -373,7 +373,7 @@ func StartServer(
 		errC <- autoupdater.Run(ctx)
 	}()
 
-    tunnelProxy := c.String("tunnel-proxy")
+    edgeTunnel := c.String("edge-tunnel")
 	// Serve DNS proxy stand-alone if no tunnel type (quick, adhoc, named) is going to run
 	if dnsProxyStandAlone(c, namedTunnel) {
 		connectedSignal.Notify()
@@ -411,7 +411,7 @@ func StartServer(
 	internalRules := []ingress.Rule{}
 	if features.Contains(features.FeatureManagementLogs) {
 		serviceIP := c.String("service-op-ip")
-		if edgeAddrs, err := edgediscovery.ResolveEdge(log, tunnelConfig.Region, tunnelConfig.EdgeIPVersion, tunnelProxy); err == nil {
+		if edgeAddrs, err := edgediscovery.ResolveEdge(log, tunnelConfig.Region, tunnelConfig.EdgeIPVersion, edgeTunnel); err == nil {
 			if serviceAddr, err := edgeAddrs.GetAddrForRPC(); err == nil {
 				serviceIP = serviceAddr.TCP.String()
 			}
@@ -834,9 +834,9 @@ func configureCloudflaredFlags(shouldHide bool) []cli.Flag {
 			Hidden:  shouldHide,
 		}),
 		altsrc.NewStringFlag(&cli.StringFlag{
-			Name:    "tunnel-proxy",
-			Usage:   "port and ip of the service proxy",
-			EnvVars: []string{"TUNNEL_PROXY"},
+			Name:    "edge-tunnel",
+			Usage:   "port and ip of the edge tunnel",
+			EnvVars: []string{"EDGE_TUNNEL"},
 			Value:   "",
 			Hidden:  shouldHide,
 		}),

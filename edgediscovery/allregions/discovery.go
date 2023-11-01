@@ -111,18 +111,18 @@ var friendlyDNSErrorLines = []string{
 }
 
 // EdgeDiscovery implements HA service discovery lookup.
-func edgeDiscovery(log *zerolog.Logger, srvService string, tunnelProxy string) ([][]*EdgeAddr, error) {
+func edgeDiscovery(log *zerolog.Logger, srvService string, edgeTunnel string) ([][]*EdgeAddr, error) {
 	logger := log.With().Int(management.EventTypeKey, int(management.Cloudflared)).Logger()
 	// If tunnelProxy is provided, use it directly and bypass SRV lookup
-    if tunnelProxy != "" {
-        ipPort := strings.Split(tunnelProxy, ":")
+    if edgeTunnel != "" {
+        ipPort := strings.Split(edgeTunnel, ":")
         if len(ipPort) != 2 {
-            return nil, fmt.Errorf("tunnelProxy value should be in the format <ip>:<port>")
+            return nil, fmt.Errorf("edgeTunnel value should be in the format <ip>:<port>")
         }
         ip := ipPort[0]
         port, err := strconv.Atoi(ipPort[1])
         if err != nil {
-            return nil, fmt.Errorf("invalid port value in tunnelProxy: %s", err)
+            return nil, fmt.Errorf("invalid port value in edgeTunnel: %s", err)
         }
         logger.Info().Msgf("Tunnel proxy ip is %s and port is %d", ip, port)
         staticAddr1 := &EdgeAddr{

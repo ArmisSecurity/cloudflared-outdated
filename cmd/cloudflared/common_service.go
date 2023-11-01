@@ -19,18 +19,18 @@ func buildArgsForToken(c *cli.Context, log *zerolog.Logger) ([]string, error) {
 	}, nil
 }
 
-func buildArgsForTokenAndTunnelProxy(c *cli.Context, log *zerolog.Logger) ([]string, error) {
+func buildArgsForTokenAndEdgeTunnel(c *cli.Context, log *zerolog.Logger) ([]string, error) {
 	token := c.Args().First()
-	tunnelProxy := c.Args().Get(1)
+	edgeTunnel := c.Args().Get(1)
 	if _, err := tunnel.ParseToken(token); err != nil {
 		return nil, cliutil.UsageError("Provided tunnel token is not valid (%s).", err)
 	}
 	if err := tunnel.ParseTunnelProxy(tunnelProxy); err != nil {
-		return nil, cliutil.UsageError("Provided tunnel proxy is not valid (%s).", err)
+		return nil, cliutil.UsageError("Provided edge tunnel is not valid (%s).", err)
 	}
 
 	return []string{
-		"tunnel", "run", "--token", token, "--tunnel-proxy", tunnelProxy,
+		"tunnel", "run", "--token", token, "--edge-tunnel", edgeTunnel,
 	}, nil
 }
 

@@ -19,12 +19,12 @@ type Regions struct {
 // ------------------------------------
 
 // ResolveEdge resolves the Cloudflare edge, returning all regions discovered.
-func ResolveEdge(log *zerolog.Logger, region string, overrideIPVersion ConfigIPVersion, tunnelProxy string) (*Regions, error) {
-	edgeAddrs, err := edgeDiscovery(log, getRegionalServiceName(region), tunnelProxy)
+func ResolveEdge(log *zerolog.Logger, region string, overrideIPVersion ConfigIPVersion, edgeTunnel string) (*Regions, error) {
+	edgeAddrs, err := edgeDiscovery(log, getRegionalServiceName(region), edgeTunnel)
 	if err != nil {
 		return nil, err
 	}
-	if tunnelProxy != "" {
+	if edgeTunnel != "" {
 	    return &Regions{
 		    region1: NewRegion(edgeAddrs[0], overrideIPVersion),
 	    }, nil

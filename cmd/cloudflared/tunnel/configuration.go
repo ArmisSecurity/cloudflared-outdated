@@ -39,7 +39,7 @@ var (
 
 	secretFlags = [2]*altsrc.StringFlag{credentialsContentsFlag, tunnelTokenFlag}
 
-	configFlags = []string{"autoupdate-freq", "no-autoupdate", "retries", "protocol", "loglevel", "transport-loglevel", "origincert", "metrics", "metrics-update-freq", "edge-ip-version", "edge-bind-address", "tunnel-proxy"}
+	configFlags = []string{"autoupdate-freq", "no-autoupdate", "retries", "protocol", "loglevel", "transport-loglevel", "origincert", "metrics", "metrics-update-freq", "edge-ip-version", "edge-bind-address", "edge-tunnel"}
 )
 
 func generateRandomClientID(log *zerolog.Logger) (string, error) {
@@ -230,7 +230,7 @@ func prepareTunnelConfig(
 		IncidentLookup:  supervisor.NewIncidentLookup(),
 		IsAutoupdated:   c.Bool("is-autoupdated"),
 		LBPool:          c.String("lb-pool"),
-		TunnelProxy:     c.String("tunnel-proxy"),
+		EdgeTunnel:     c.String("edge-tunnel"),
 		Tags:            tags,
 		Log:             log,
 		LogTransport:    logTransport,
