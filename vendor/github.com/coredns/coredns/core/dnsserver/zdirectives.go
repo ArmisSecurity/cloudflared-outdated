@@ -10,14 +10,21 @@ package dnsserver
 // (after) them during a request, but they must not
 // care what plugin above them are doing.
 var Directives = []string{
+	"root",
 	"metadata",
 	"geoip",
 	"cancel",
 	"tls",
+	"proxyproto",
+	"quic",
+	"grpc_server",
+	"https",
+	"https3",
+	"timeouts",
+	"multisocket",
 	"reload",
 	"nsid",
 	"bufsize",
-	"root",
 	"bind",
 	"debug",
 	"trace",
@@ -61,4 +68,5 @@ var Directives = []string{
 	"on",
 	"sign",
 	"view",
+	"nomad",
 }
